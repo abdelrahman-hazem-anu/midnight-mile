@@ -1,0 +1,56 @@
+/* The black notch at the top. It hangs from the edge of the screen and steps aside while you scroll down. */
+.bar { position: fixed; inset: 0 0 auto; z-index: 40; display: grid; justify-items: center; pointer-events: none; transition: transform .45s var(--turn); view-transition-name: bar; }
+/* The shop's message sits above the notch and slides out of sight once you are down the page. */
+.bar:has(.notice):not([data-top], [data-away]) { transform: translateY(-32px); } :root:has(.notice) { --bar: 104px; }
+.bar[data-away] { transform: translateY(-110%); }
+.bar:focus-within, .bar:has(.notice):focus-within { transform: none; }
+.notch { --r: 22px; pointer-events: auto; position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 28px; width: min(1160px, 100% - 2 * var(--side)); height: 66px; padding: 0 12px 0 26px; background: var(--night); border-radius: 0 0 var(--r) var(--r); }
+.notch::before, .notch::after { content: ''; position: absolute; top: 0; width: var(--r); height: var(--r); background: radial-gradient(circle at 0 100%, transparent calc(var(--r) - .5px), var(--night) var(--r)); }
+.notch::before { right: 100%; }
+.notch::after { left: 100%; transform: scaleX(-1); }
+.mark { display: inline-flex; align-items: center; gap: 12px; font: var(--display); font-stretch: 125%; font-size: 1.16rem; letter-spacing: -.01em; white-space: nowrap; }
+.mark-slats { display: flex; gap: 3px; height: 20px; }
+.mark-slats i { width: 5px; background: var(--mist); transform-origin: left; transition: transform .4s var(--turn), background-color .3s; }
+.mark-slats i:nth-child(2) { opacity: .5; }
+.mark-slats i:nth-child(3) { background: var(--loud); }
+.mark:hover .mark-slats i { transform: scaleX(.25); }
+.mark:hover .mark-slats i:nth-child(3) { transform: scaleX(1.5); }
+.bar-nav { display: flex; gap: 6px; }
+.bar-nav a, .bar-tools > a, .bar-tools > button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font-weight: 600; font-size: .98rem; }
+.bar-tools { display: flex; justify-content: flex-end; align-items: center; gap: 2px; }
+.bag-btn { gap: 9px; margin-left: 8px; border-radius: 12px; background: var(--midnight); transition: background-color .25s, color .25s; }
+.bag-btn b { display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 7px; background: var(--midnight-3); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.bag-btn[data-full] b { background: var(--loud); color: var(--night); }
+.bag-btn:hover { background: var(--midnight-2); }
+.bag-btn[data-bump] b { animation: bump .5s var(--out); }
+@keyframes bump { 30% { transform: scale(1.35); } }
+.menu-btn { display: none !important; }
+.notice { pointer-events: auto; width: 100%; height: 32px; padding: 4px var(--side) 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: .9rem; line-height: 28px; color: var(--haze); background: var(--night); margin-bottom: -1px; }
+
+@media (max-width: 940px) {
+  .notch { grid-template-columns: 1fr auto; width: 100%; height: 60px; padding: 0 8px 0 18px; border-radius: 0; gap: 8px; }
+  .notch::before, .notch::after { display: none; }
+  .bar-nav, .bar-tools > .on-wide { display: none; }
+  .menu-btn { display: inline-flex !important; }
+  .bar-tools > button { padding: 0 13px; }
+  :root { --bar: 60px; } :root:has(.notice) { --bar: 91px; }
+}
+
+/* Phone menu: five slats that open one after the other. */
+.menu { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; background: transparent; color: var(--mist); overflow: hidden; }
+.menu::backdrop { background: transparent; }
+.menu-slats { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, 1fr); }
+.menu-slats i { background: var(--midnight); transform-origin: left; animation: slat-open .5s var(--turn) both; animation-delay: calc(var(--i) * 34ms); box-shadow: inset 1px 0 0 rgb(255 255 255 / .05), inset -14px 0 22px rgb(0 0 0 / .22); }
+.menu[data-closing] .menu-slats i { animation: slat-shut .34s var(--turn) both; animation-delay: calc((5 - var(--i)) * 22ms); }
+@keyframes slat-open { from { transform: scaleX(0); } }
+@keyframes slat-shut { to { transform: scaleX(0); } }
+.menu-in { position: relative; height: 100%; display: flex; flex-direction: column; padding: 8px 18px max(26px, env(safe-area-inset-bottom)); overflow-y: auto; }
+.menu-top { display: flex; justify-content: space-between; align-items: center; min-height: 52px; }
+.menu-in nav { margin: auto 0; display: grid; }
+.menu-in nav a { font: var(--display); font-stretch: 125%; font-size: clamp(1.9rem, 9.6vw, 3rem); letter-spacing: -.03em; padding: .2em 0; }
+.menu-in nav a, .menu-foot, .menu-top { animation: menu-word .5s var(--out) both; animation-delay: calc(120ms + var(--i, 0) * 45ms); }
+.menu[data-closing] :is(nav a, .menu-foot, .menu-top) { animation: menu-gone .16s linear both; }
+@keyframes menu-word { from { opacity: 0; transform: translateX(-24px); } }
+@keyframes menu-gone { to { opacity: 0; } }
+.menu-foot { display: flex; flex-wrap: wrap; gap: 10px 22px; color: var(--haze); }
+.menu-foot a { min-height: 44px; display: inline-flex; align-items: center; }
